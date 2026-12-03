@@ -1,7 +1,20 @@
+import java.security.MessageDigest
+
 plugins {
     id("com.android.application")
     id("org.jetbrains.kotlin.android")
     id("org.jetbrains.kotlin.plugin.compose")
+}
+
+// Forked JVMs on Windows may fail to load classes from a path containing accents.
+// Keep the source in its original location and place generated files in an ASCII path.
+val windowsData = System.getenv("LOCALAPPDATA")
+if (System.getProperty("os.name").startsWith("Windows") && !windowsData.isNullOrBlank() &&
+    rootProject.projectDir.canonicalPath.any { it.code > 127 }) {
+    val workspaceKey = MessageDigest.getInstance("SHA-256")
+        .digest(rootProject.projectDir.canonicalPath.toByteArray(Charsets.UTF_8)).take(6)
+        .joinToString("") { (it.toInt() and 255).toString(16).padStart(2, '0') }
+    layout.buildDirectory.set(file("$windowsData/Android/builds/TroThongMinh-$workspaceKey/app"))
 }
 
 android {

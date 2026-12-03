@@ -11,6 +11,25 @@
 5. Mở **Tools → Device Manager → Create Virtual Device**, chọn Pixel và system image API 35, khởi động máy ảo.
 6. Chọn cấu hình **app**, chọn máy ảo, nhấn **Run ▶**.
 
+### Chạy lại bằng PowerShell trên Windows
+
+Sau khi đã cài môi trường, hai script sau tự đọc `JAVA_HOME` và `ANDROID_HOME` của tài khoản Windows. Cách này cũng tránh lỗi của `gradlew.bat` khi thư mục dự án có dấu tiếng Việt.
+
+```powershell
+# Build APK debug
+.\scripts\Build-Android.ps1
+
+# Build, mở máy ảo TroThongMinh_API35, cài APK và chạy ứng dụng
+.\scripts\Run-Android.ps1
+
+# Chạy APK đã build mà không build lại
+.\scripts\Run-Android.ps1 -SkipBuild
+```
+
+Script dùng riêng máy ảo ở cổng `5580`, không tự chọn điện thoại thật hay máy ảo khác. Máy ảo cần được tạo một lần bằng Device Manager với tên `TroThongMinh_API35`, Android API 35 x86_64.
+
+Trên Windows, nếu đường dẫn mã nguồn có dấu, Gradle tự đặt file build trong `%LOCALAPPDATA%\Android\builds\TroThongMinh-<mã thư mục>\app`. Script chạy app tự tìm đúng vị trí này. Mã nguồn vẫn ở thư mục ban đầu. Có thể dùng lối tắt **Tro thong minh** trên Desktop để mở APK đã build trên máy ảo.
+
 Ứng dụng hỗ trợ Android 8.0 / API 26 trở lên. Không cần API key, Firebase hoặc server.
 
 ### Dùng OCR trên máy ảo
@@ -77,10 +96,19 @@ Sau khi có JDK và Android SDK:
 .\gradlew.bat connectedDebugAndroidTest
 ```
 
+Nếu đường dẫn Windows có dấu, dùng:
+
+```powershell
+.\scripts\Build-Android.ps1 -Tasks testDebugUnitTest,lintDebug,assembleDebug
+.\scripts\Build-Android.ps1 -Tasks connectedDebugAndroidTest
+```
+
 - Unit test: tính tiền, chỉ số giảm, tràn số, ngày/tháng sai và tách số OCR.
-- Instrumentation test: SQLite, hóa đơn trùng, chốt đơn giá, hợp đồng trùng, chỉ số sai, bỏ tháng và thanh toán sau khi mở lại database. Các test dùng database riêng, không xóa dữ liệu ứng dụng.
+- Instrumentation test: SQLite, hóa đơn trùng, chốt đơn giá, hợp đồng trùng, chỉ số sai, bỏ tháng, thanh toán sau khi mở lại database và ML Kit nhận dạng chỉ số từ ảnh chữ số được tạo trong test. Các test dùng database riêng, không xóa dữ liệu ứng dụng.
 - Đã parse thành công cả 3 file XML và thực thi 7 câu lệnh tạo schema bằng SQLite; kiểm tra trực tiếp ràng buộc hợp đồng đang mở, chỉ số trùng tháng và khóa ngoại đều qua.
-- Môi trường tạo dự án chưa có JDK/Android SDK nên **chưa build, chạy test Kotlin hoặc kiểm thử UI trên máy ảo**. Gradle Wrapper đã được kiểm tra SHA256 theo nguồn chính thức.
+- Môi trường Windows đã được cài Android Studio, JDK 17, SDK / Build Tools 35, ADB và Android Emulator. APK debug đã build, cài và mở thành công trên máy ảo Android 15 / API 35.
+- `testDebugUnitTest`: **12 test qua**. `lintDebug`: qua, không có lỗi; còn các cảnh báo về phiên bản thư viện và cấu hình ứng dụng. Gradle Wrapper đã được kiểm tra SHA256 theo nguồn chính thức.
+- `connectedDebugAndroidTest`: **7 test qua** trên máy ảo Android 15 / API 35, gồm 6 test SQLite và 1 test OCR thực bằng model ML Kit đóng gói. Test OCR dùng ảnh chữ số nhân tạo, chưa chứng minh độ chính xác trên ảnh công tơ ngoài thực tế.
 
 ## Tài liệu nguồn
 
